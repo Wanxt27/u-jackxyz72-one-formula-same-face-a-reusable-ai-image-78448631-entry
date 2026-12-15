@@ -22,6 +22,15 @@ if (chars < 1 || chars > 1000 || text.trim().length === 0) {
 if (Buffer.from(text, "utf8").toString("utf8") !== text) {
   throw new Error("entry is not valid UTF-8 round-trip text");
 }
+// The lock only holds if the identical face block survives all three scenes.
+if (text.split(anchor).length - 1 !== 3) {
+  throw new Error("anchor block must appear verbatim in exactly three scenes");
+}
+for (const required of ["[POSE=", "[WEAR=", "[CAM=", "[SCENE=", "3200K", "CHECK:", "no creep"]) {
+  if (!text.includes(required)) throw new Error(`missing formula part: ${required}`);
+}
+const scenes = lines.slice(3, 6).map((line) => line.slice(line.indexOf("+S,") + 3));
+if (new Set(scenes).size !== 3) throw new Error("three scenes must differ");
 
 const outDir = process.env.OUTPUT_DIR || process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
